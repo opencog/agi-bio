@@ -68,6 +68,10 @@ ENDIF (ATOMSPACE_FOUND)
 include(OpenCogFindGuile)
 include(OpenCogFindPython)
 
+# ----------------------------------------------------------
+# Unit tests
+INCLUDE(OpenCogTestOptions)
+
 # -------------------------------------------------
 # Include configuration.
 
@@ -104,6 +108,10 @@ IF (HAVE_ATOMSPACE)
 	ADD_SUBDIRECTORY (bioscience)
 ENDIF (HAVE_ATOMSPACE)
 
+# Set up the 'tests' and 'check' targets.
+OPENCOG_SETUP_TESTING()
+
 # Display summary of what is being done
 SUMMARY_ADD("Bioscience" "Bioscience atom types" HAVE_ATOMSPACE)
+SUMMARY_ADD("Unit tests" "Unit tests" CXXTEST_FOUND)
 SUMMARY_SHOW()
