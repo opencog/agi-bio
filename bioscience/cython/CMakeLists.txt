@@ -13,8 +13,18 @@ ADD_LIBRARY(bioscience
         bioscience.cpp
 )
 
+# Tell Cython-generated code to use C linkage for extern declarations
+# since bioscience_types_init is declared with extern "C" in the source.
+TARGET_COMPILE_DEFINITIONS(bioscience PRIVATE
+	CYTHON_EXTERN_C=extern\ \"C\"
+)
+
+# Use --no-as-needed to force linking bioscience-types, even though the
+# symbol is only referenced via cython extern, not direct C++ code.
 TARGET_LINK_LIBRARIES(bioscience
+	-Wl,--no-as-needed
 	bioscience-types
+	-Wl,--as-needed
 	${ATOMSPACE_LIBRARIES}
 	${Python3_LIBRARIES}
 )

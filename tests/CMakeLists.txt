@@ -20,3 +20,15 @@ TARGET_LINK_LIBRARIES(BioTypesUTest
 IF (HAVE_GUILE)
 	ADD_GUILE_TEST(BioTypesSchemeTest bio-types-test.scm)
 ENDIF (HAVE_GUILE)
+
+# Python test: imports the bioscience module from the build tree
+# and creates atoms of the bioscience types.
+IF (HAVE_CYTHON AND HAVE_PYTEST)
+	ADD_TEST(BioTypesPythonTest ${PYTEST_EXECUTABLE} -v
+		${CMAKE_CURRENT_SOURCE_DIR}/bio-types-test.py)
+	SET_PROPERTY(TEST BioTypesPythonTest
+		PROPERTY DEPENDS bioscience)
+	SET_PROPERTY(TEST BioTypesPythonTest
+		APPEND PROPERTY ENVIRONMENT
+		"PYTHONPATH=${PROJECT_BINARY_DIR}/bioscience/cython")
+ENDIF (HAVE_CYTHON AND HAVE_PYTEST)
