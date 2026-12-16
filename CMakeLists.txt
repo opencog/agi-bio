@@ -8,8 +8,13 @@
 # -- configure various config files.
 # -- print pretty summary
 #
-# cogutils already requires 2.8.12.2, so may as well ask for that.
-CMAKE_MINIMUM_REQUIRED(VERSION 2.8.12.2)
+# cogutil already requires 3.12, so may as well ask for that.
+CMAKE_MINIMUM_REQUIRED(VERSION 3.12)
+
+# Python venv seems to need this.
+IF(CMAKE_VERSION VERSION_GREATER 3.31)
+   CMAKE_POLICY(SET CMP0177 NEW)
+ENDIF(CMAKE_VERSION VERSION_GREATER 3.31)
 
 PROJECT(agi-bio)
 
