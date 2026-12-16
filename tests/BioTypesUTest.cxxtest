@@ -1,0 +1,75 @@
+/*
+ * tests/BioTypesUTest.cxxtest
+ *
+ * Unit test for the bioscience atom types.
+ *
+ * Copyright (C) 2026 OpenCog Foundation
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+#include <string>
+
+#include <opencog/atomspace/AtomSpace.h>
+#include <opencog/atoms/atom_types/atom_types.h>
+#include <opencog/atoms/atom_types/NameServer.h>
+
+// These include files are written to the build directory.
+#include "bioscience/types/atom_types.h"
+#include "bioscience/types/atom_names.h"
+
+using namespace opencog;
+
+class BioTypesUTest : public CxxTest::TestSuite
+{
+private:
+	AtomSpacePtr asp;
+
+public:
+	BioTypesUTest()
+	{
+		asp = createAtomSpace();
+	}
+
+	void setUp() {}
+	void tearDown() {}
+
+	// Test that the node types inherit from the expected base types.
+	void test_node_inheritance()
+	{
+		TS_ASSERT(nameserver().isA(GENE_NODE, CONCEPT_NODE));
+		TS_ASSERT(nameserver().isA(MOLECULE_NODE, CONCEPT_NODE));
+		TS_ASSERT(nameserver().isA(RNA_NODE, MOLECULE_NODE));
+		TS_ASSERT(nameserver().isA(REFSEQ_NODE, RNA_NODE));
+		TS_ASSERT(nameserver().isA(HOMOSAPIENS_NODE, SPECIES_NODE));
+		TS_ASSERT(nameserver().isA(PATIENT_NODE, HOMOSAPIENS_NODE));
+	}
+
+	// Test that the link types inherit from the expected base types.
+	void test_link_inheritance()
+	{
+		TS_ASSERT(nameserver().isA(QUANTITATIVE_PREDICATE_LINK, ORDERED_LINK));
+		TS_ASSERT(nameserver().isA(SCHEMA_VALUE_RECORD_LINK, ORDERED_LINK));
+		TS_ASSERT(nameserver().isA(LAZY_EXECUTION_OUTPUT_LINK, ORDERED_LINK));
+	}
+
+	// Test that atoms can be created using the short-name constructors.
+	void test_create_atoms()
+	{
+		Handle tp53 = asp->add_atom(Gene("TP53"));
+		TS_ASSERT(tp53 != nullptr);
+		TS_ASSERT_EQUALS(tp53->get_type(), GENE_NODE);
+
+		Handle refseq = asp->add_atom(Refseq("NM_000546"));
+		TS_ASSERT(refseq != nullptr);
+		TS_ASSERT_EQUALS(refseq->get_type(), REFSEQ_NODE);
+
+		Handle human = asp->add_atom(Homosapiens("Homo sapiens"));
+		TS_ASSERT(human != nullptr);
+		TS_ASSERT_EQUALS(human->get_type(), HOMOSAPIENS_NODE);
+
+		Handle quant = asp->add_atom(QuantitativePredicate(
+			Gene("TP53"), MolecularFunction("kinase activity")));
+		TS_ASSERT(quant != nullptr);
+		TS_ASSERT_EQUALS(quant->get_type(), QUANTITATIVE_PREDICATE_LINK);
+	}
+};
